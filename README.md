@@ -1,57 +1,175 @@
-# Evil-eye brooch — mechanical prototype P0
+# Evil-Eye Clutch: a voice journal you wear
 
-This is an oversized, manually operated mechanism demonstrator, not a production-ready wearable. No physical prototype has been tested. Electronics, servo mount, pin-back, wiring, battery retention and ornamental frame are intentionally not installed in this first mechanical chassis. Do not wear it with exposed fasteners or fit a LiPo among moving parts.
+A clutch shaped like an evil eye. Press the button on its edge and a perforated dome flips away from the blue eye, the eye starts listening and takes one photo through its pupil. Press again and it stops, saves, and the dome closes. Later, a laptop pulls the entries off over Wi-Fi, turns the speech into text on the laptop itself, and adds them to a journal page.
 
-## Files and regeneration
+Built for an Interactive Devices class by Dhanushikka Ravichandiran (design, CAD, assembly) and Amar (firmware, electronics).
 
-- `build.py`: editable CadQuery 2.8 solid CAD, exports individual STEP and STL files and CAD-derived previews.
-- `parameters.json`: assumptions snapshot written by the generator. Edit the `P` dictionary in `build.py`; several construction dimensions are explicit in the source. Component envelopes are planning values only, not fitted cavities. Changing dimensions requires rerunning all checks.
-- `stl/`: individual printable parts, millimetres; shared assembly coordinates. In your slicer orient each separately and drop it onto the bed.
-- `mesh_retainer_1mm.dxf`: actual CAD retainer outline for optional 1 mm laser-cut sheet; compensate kerf at the machine and use the same mesh stack-up.
-- `assembly_closed.step` / `assembly_open.step`: assembled inspection models.
-- `step/`: corresponding editable solids for import into another CAD application.
-- `validation.json`: actual computed dimensions, manifold checks and sweep results.
-- `previews/`: assembled closed/open, open cutaway and exploded CAD renders. Mesh lines and eye paint colors are appearance annotations; woven mesh is supplied separately.
+![The eye module closed and open, the clutch exploded, and the finished clutch from the front](clutch-P2/pictures/3_clutch.png)
 
-Run from this folder: `.venv/bin/python build.py`. Recreate environment with `python3 -m venv .venv` then `.venv/bin/pip install -r requirements.txt`.
+## How it works
 
-## Mechanism decision
+1. **Idle.** The dome covers the eye. The board is on and running its own small Wi-Fi network.
+2. **Press the button.** The button lights up, the servo swings the dome behind the eye in about a third of a second, and recording starts. A moment later the camera in the pupil takes one photo.
+3. **Press again.** The recording is saved to the microSD card as `entry_0001.wav` with `entry_0001.jpg` beside it, the light goes out, and the dome closes.
+4. **Sync.** When the laptop joins the clutch's Wi-Fi, a script downloads each entry, transcribes it locally, adds the text and photo to the journal, and deletes the entry from the clutch. The audio is not kept.
 
-A helmet visor is possible only with a cover whose curvature and axis give clearance over the complete eye, then a pocket containing the complete rotated cover. A concentric spherical shell can rotate around a diameter into the rear hemisphere, but that consumes rear electronics space and requires a formed mesh shell, accurate side bearings and assembly around the eye. A shallow tilted flat mesh would sweep into the dome. We have not geometrically validated the proposed curved visor and do not claim it is impossible.
+The clutch has no clock, so each journal entry carries the time it was synced, not the time it was spoken.
 
-P0 instead rotates a **flat circular mesh shutter in its own plane**, about a pivot 25 mm above the eye center. The eye stays fixed. At 150° the cover center is (-12.5, 46.65) mm; its 22 mm radius clears the 23 mm aperture by approximately 3.30 mm in projection. An opaque upper bezel conceals it completely. The intermediate sideways excursion, not just the final position, determines the housing width.
+## Hardware
 
-The chassis is 82 × 102 × 28 mm, before screw heads. This exceeds the provisional jewelry footprint. It establishes a practical mesh capture and sweep before deciding whether to accept a larger ornate botanical surround or return to a more difficult compact curved visor. The present rectangular frame is a mechanism jig, not the final aesthetic design.
+| Part | Job |
+|---|---|
+| Seeed Studio XIAO ESP32S3 Sense | Controller, microphone, microSD slot and OV3660 camera. It sits inside the eye, with the lens as the pupil. |
+| SG90-size micro servo | Turns the dome. |
+| SparkFun Qwiic Button (red LED) | Record button on the clutch's top edge. |
+| Adafruit USB Type-C breakout (downstream, with CC resistors) | Takes 5 V from the power bank's cable. |
+| Slim 5000 mAh USB-C power bank (about 126 × 67 × 6.6 mm) | Lies flat behind the eye module. |
+| microSD card, FAT32, up to 32 GB | Holds entries until the next sync. |
 
-The output and input axes are (0,25) and (18,25) mm. Equal 8 mm cranks with an 18 mm coupler form a parallelogram. Both crank angles travel from 165° to 15°, staying 15° away from the collinear toggle configurations. Maintain this assembly branch; do not reverse the coupler. The printed input crank is a manual stand-in for a servo horn, not a universal servo adapter.
+### Wiring
 
-## Nonprinted hardware
+Six wires run from the XIAO inside the eye, through a groove in the eye's axle, to the rest of the clutch.
 
-- Fine woven polyester or stainless mesh, about 0.15–0.25 mm thick, cut as a 43–44 mm disk. Deburr metal mesh edges. No heat forming is required. Mesh must not sag more than the available eye clearance.
-- Three M1.2 × approximately 4 mm self-tapping screws for the mesh retainer; 1.3 mm pilot holes and 1.7 mm clearance holes. Test in your material first. Tiny screws and this narrow clamp are better suited to resin or a well-tuned small FDM nozzle. As an alternative, tack the mesh and retainer with tiny adhesive dots away from sliding surfaces; allow full cure before testing.
-- Two M3 countersunk pivot bolts with smooth bearing sections where possible, washers and rear locking nuts for the main pivots. Aim for a smooth bearing surface through the plastic rather than threaded steel rubbing on it. The main pivot heads must sit flush at or below z=8 in the modeled 6.4 mm diameter countersinks, so the coupler can pass above them at z=8.5. Finish these countersinks carefully; a proud main-pivot head will bind the mechanism. Axle lengths depend on head/nut choice; buy M3 × 25/30 mm and trim/space as needed. Housing pivot towers extend from z=-10 to +4, shutter bearing to z=8.
-- Two M3 × approximately 8 mm low-profile screws, washers and locking nuts for coupler joints. Printed crank thickness 2 mm, nominal axial gap 0.5 mm, coupler thickness 2 mm. Use a thin 0.5 mm washer in that gap. Hardware above the coupler must finish below z=14; maximum head protrusion 2 mm (leaving 1.5 mm nominal clearance). Nut ends below the crank must clear the shutter. Verify the chosen hardware with the bezel off; hardware geometry was not included in the collision check.
-- Six M3 × approximately 6–8 mm plastic-thread-forming screws: four for front bezel, two for eye mounting. Check screw engagement against the printed 2.5 mm pilot holes and avoid splitting bosses.
-- PTFE/nylon washers, light dry lubricant compatible with the print material, optional thin brass shim washers. No lubricant on fabric/mesh or future microphone.
-- Later: selected positional submicro servo with measured horn geometry and travel, XIAO ESP32S3 Sense, momentary button, LED, power switch, protected LiPo and suitable servo power supply with shared ground. Fit is unverified. Planning envelopes in `P` are **23 × 13 × 25 mm servo, 24 × 22 × 12 mm controller stack, 30 × 20 × 6 mm battery**, not manufacturer specifications. There is no validated packing arrangement for them in this chassis.
+| XIAO pin | Goes to |
+|---|---|
+| 5V (labelled VUSB on the underside) | Breakout VBUS, servo red |
+| GND | Breakout GND, servo brown, button black |
+| 3V3 | Button red |
+| D2 | Servo orange (signal) |
+| D4 (SDA) | Button blue |
+| D5 (SCL) | Button yellow |
 
-## Print and assemble
+![Complete wiring of the camera-eye version](clutch-P2/pictures/19_circuit_camera_eye.png)
 
-1. Print `clearance_coupon` and `test_tongue` first. Hole diameters left to right are 3.0, 3.2, 3.3, 3.4, 3.6 mm. Comb gaps left to right are 0.2, 0.3, 0.4, 0.5, 0.6 mm per side around the 3 mm tongue. Choose a free sliding fit, then adjust the source or drill/ream actual pivot holes. Nominal pivot holes are 3.3 mm for M3 hardware.
-2. Print housing floor down with cavity up. Print front bezel flat. Print eye flat mounting surface down, dome up. Print rim flat at z=4.2 after dropping to bed; its upper crank creates a small bridge—use local supports only if needed, keeping bearings clean. Print retainer, input crank, coupler, spacers and coupons flat. Start at 0.12–0.16 mm layers and 3–4 perimeters. The narrow mesh retainer and tiny screw pilots may require resin or a 0.25 mm FDM nozzle. Avoid brittle resin for repeatedly flexed or loaded parts.
-3. Remove supports and burrs. Dry fit axles and linkage before painting. Apply antique brass/gold finish to the frame and clamp; mask holes, bearing faces, screw seats and moving gaps. Paint the fixed eye concentric cobalt blue (outer radius 21 mm), white (radius 15), turquoise (radius 10), dark pupil (radius 5). The previews illustrate this paint scheme; the insert is one printable solid.
-4. Fix eye to the two lower bosses. Clamp mesh between lower rim and retainer; clear mesh away from retainer screw holes. The model provides 0.25 mm separation for mesh thickness. Trim a matching small notch in the mesh around the upper pivot boss; the retainer already has this clearance notch. Trim all mesh tails flush; keep the aperture taut without warping the ring.
-5. Assemble shutter on the left pivot and input crank on the right pivot. Main tower tops are z=4.0; rim underside is z=4.2. Provide a measured 0.2 mm thrust shim or adjust spacer/washer stack to maintain clearance. Input crank underside is z=6.0, requiring a 2 mm printed spacer above its tower. Print `pivot_spacer` once for this location and extras for experimentation. Fit the countersunk heads flush to the upper surface and place the retaining nuts behind the housing. Do not clamp the rotating plastic tightly with nuts; maintain free rotation and slight axial clearance.
-6. In the closed position, the output crank pin lies left and slightly above its pivot (angle 165°). Input crank points the same way. Fit coupler above both cranks using 0.5 mm washers. Keep joint hardware low-profile and verify its underside clears the ring. Ensure all fasteners stay tight while the joints rotate freely.
-7. **Manual operation:** leave front bezel off and move the input crank's extra finger tab through 150° clockwise, viewed from the front. Test gradually and never force a tight spot. Fully open shutter is concealed only after the bezel is installed; use the cutaway preview to understand its pocket. Remove bezel again for manual access. This P0 does not include an externally accessible control knob or automatic end stops. Mark closed/open angles on the jig and do not overtravel toward a toggle.
-8. Fit the bezel only after repeated free manual sweeps and checks of screw heads (including their full swept paths), washer stacks and mesh sag. Reopen it for adjustment. Four front screws provide service access; install linkage before bezel. Test at least 50 slow manual cycles, inspect for rub marks and loose fasteners, then add a measured servo mount in a subsequent revision.
+The drawing shows the power joints on breadboard strips, which is how the circuit was first tested. In the built clutch the breadboard is gone: each group of wires in the table is twisted together, soldered and covered with heat-shrink.
 
-## Servo and smooth movement — next revision
+**Power rule.** There is no protection diode on the 5 V line. Never plug a USB cable into the XIAO's own port while the 5 V wire from the breakout is connected. Disconnect that wire first, then flash.
 
-No servo should be purchased on torque claims from this CAD. Measure the actual assembled breakaway force with a small spring scale at a known lever arm; torque = force × arm. Select a servo with margin at the actual regulated supply voltage, measured useful travel ≥150°, known case dimensions and a horn that can place the pin exactly 8 mm from its shaft. Replace the input crank with that horn and place the servo axis at (18,25); the servo body must be kept behind the moving plane, with a mount and shaft path designed for the chosen model. Check mounting screws, wire exits, torque and full travel again.
+## Firmware
 
-Initial commanded opening: 1 second, angle θ(t)=150°·(3u²−2u³), u=t/1s from 0 to 1, with clamped endpoints. This provides zero velocity at each endpoint; a positional hobby servo's own control loop still determines actual motion and noise. Record only after opening finishes and settles. Stop recording before beginning the reverse profile. Firmware and audio backend are deferred.
+The main sketch is [circuit-mvp/brooch_web/brooch_web.ino](circuit-mvp/brooch_web/brooch_web.ino).
 
-## Verification limits
+- Board: `XIAO_ESP32S3` on the esp32 Arduino core, with **PSRAM set to OPI** (needed for full-size photos).
+- Library: SparkFun Qwiic Button.
+- Audio: 16 kHz, 16-bit mono WAV, up to 5 minutes per entry.
 
-See `validation.json` for the actual results. Checks cover valid CAD solids, closed positive-volume STL meshes, part bounds, sampled CAD intersections with fixed bodies, and full-open aperture clearance. Nominal axial eye-to-rim clearance is 2.2 mm; woven mesh clearance depends on tension and stack-up. This is a discrete 1° motion study, not a continuous collision proof. Fasteners, mesh sag, paint, tolerances, wear, forces, clothing interaction, servo performance and electronics fit require physical or subsequent CAD testing. Full-body component packing and an integrated wearable clasp remain open design work.
+Build and upload with `arduino-cli`, from the `circuit-mvp` folder:
+
+```bash
+arduino-cli compile --fqbn esp32:esp32:XIAO_ESP32S3:PSRAM=opi brooch_web
+```
+
+```bash
+arduino-cli upload -p /dev/cu.usbmodem101 --fqbn esp32:esp32:XIAO_ESP32S3:PSRAM=opi brooch_web
+```
+
+### Control page
+
+The board runs a Wi-Fi network called `Brooch-Servo` (the password is `AP_PASS` at the top of the sketch). Join it and open `http://192.168.4.1` to:
+
+- move the servo with a slider and save the current angle as the CLOSED or OPEN position,
+- start and stop a recording without the physical button,
+- take a test photo, and
+- see and play the entries still on the card.
+
+It also shows whether the button and the camera were found at start-up.
+
+## The journal
+
+[circuit-mvp/journal_sync.py](circuit-mvp/journal_sync.py) turns entries on the clutch into a journal on the laptop. It uses [faster-whisper](https://github.com/SYSTRAN/faster-whisper) with the `base.en` model, so nothing is sent to any service.
+
+Set-up, once, from the project folder:
+
+```bash
+python3 -m venv .venv
+```
+
+```bash
+.venv/bin/pip install -r requirements.txt faster-whisper
+```
+
+Run a transcription once while the laptop still has internet, so the model is downloaded. The laptop has no internet while it is on the clutch's Wi-Fi.
+
+Then join `Brooch-Servo` and run:
+
+```bash
+.venv/bin/python circuit-mvp/journal_sync.py
+```
+
+| Option | What it does |
+|---|---|
+| (none) | Sync every entry on the clutch. |
+| `--auto` | Quiet mode for a background job: exits silently if the clutch isn't reachable, and shows a macOS notification when entries arrive. |
+| `--render` | Rebuild the journal page from saved entries, without the clutch. |
+| `--clear` | Delete everything on the clutch's card without transcribing. This cannot be undone. |
+
+The journal is written to `journal/` as `index.html`, `journal.md`, `entries.json` and a `photos/` folder. That folder is ignored by git, because it holds personal entries.
+
+To sync automatically, run the script with `--auto` every minute from a macOS LaunchAgent. It does nothing until the laptop is on the clutch's Wi-Fi.
+
+## Printed parts
+
+All parts of the built clutch are in [clutch-P2/stl](clutch-P2/stl), with STEP copies in [clutch-P2/step](clutch-P2/step). There are no screws or glue in the mechanism.
+
+| File | Part |
+|---|---|
+| `clutch_shell.stl` | Eye-shaped body, 200 × 132 × 52 mm, quilted front. Prints front face down. |
+| `clutch_lid.stl` | Back lid. |
+| `module_frame.stl` | Frame that carries the dome, the eye's axle and the servo. |
+| `dome.stl` | Perforated dome that covers the eye. |
+| `eye_cam_front.stl`, `eye_cam_back.stl` | The two halves of the hollow eye that holds the XIAO and camera. |
+| `eye_cam_axle.stl` | Separate axle with the wire groove, pushed in from outside. |
+| `wedge_pin_short.stl` | Two flat pins that lock the axle and the servo into the frame. |
+| `arm_spacer_set.stl` | Spacers that set the dome's distance from the servo arm. |
+
+`eye_axle.stl` and `wedge_pin.stl` are from the earlier solid-eye version and are not used in the built clutch.
+
+The parts are generated with CadQuery:
+
+```bash
+cd clutch-P2 && ../.venv/bin/python build.py
+```
+
+```bash
+cd clutch-P2 && ../.venv/bin/python eye_cam.py
+```
+
+`build.py` makes the shell, lid, frame and dome and checks them for collisions through the dome's whole swing. `eye_cam.py` makes the camera eye and checks its assembly path.
+
+### Putting the eye together
+
+![Assembly order of the camera eye](clutch-P2/pictures/16_camera_eye_steps.png)
+
+1. Lay the dome face down and drop the eye's front half into it, pupil hole down.
+2. Push the axle in from outside, through the dome's hub, flat side up.
+3. Feed the six wires along the groove under the axle. Seat the XIAO on the back half's two tables with foam tape, camera folded on top so the lens sits in the pupil.
+4. Click the back half on. Lower the whole thing into the frame and lock the axle and the servo with the two wedge pins.
+5. Set the module against the shell's front wall, lay the power bank behind it, and close the lid.
+
+More pictures of the design are in [clutch-P2/pictures](clutch-P2/pictures).
+
+## Repository map
+
+| Folder | Contents |
+|---|---|
+| `clutch-P2/` | The built design: CAD scripts, print files and pictures. |
+| `circuit-mvp/` | Firmware, step-by-step hardware tests, and the journal scripts. |
+| `firmware/` | Three small first-bring-up sketches: blink, mic and servo sweep. |
+| `docs/` | Wiring and placement drawings from the brooch-sized stage. |
+| `curved-visor-P1/` | Second prototype: brooch-sized curved visor. Superseded. |
+| `evil-eye-brooch-P0/` and the CAD files in the root | First prototype: a flat rotating shutter jig. Superseded. |
+| `concepts/` | Early concept images. |
+| `PROJECT_HANDOFF.md` | Notes from the early design stage. |
+
+## How the design got here
+
+- **P0** was an oversized test jig with a flat mesh shutter rotating in its own plane. It showed the sweep worked but was nowhere near wearable.
+- **P1** was a brooch with a curved mesh visor. The mechanism and the electronics could not both fit in something small enough to pin on.
+- **P2**, this clutch, doubles the outline to 200 × 132 mm, so there is room for a rigid dome, a standard servo and a power bank. Moving the XIAO into the eye made the camera the pupil.
+
+## Known limits
+
+- The shell and lid were printed from catalogue dimensions for the button and power bank, not from measurements of the real parts.
+- The XIAO sits slightly tilted on its tables inside the eye. The lens still lines up with the pupil.
+- The servo can take a moment to respond to the first press after sitting idle.
+- Transcription uses the small `base.en` model. Short or quiet entries can come out wrong.

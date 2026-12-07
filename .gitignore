@@ -9,3 +9,8 @@ __pycache__/
 # Finder duplicate copies of curved-visor-P1
 curved-visor-P1 2/
 curved-visor-P1 3/
+
+# Personal: voice recordings, journal entries and photos, chat archive
+journal/
+circuit-mvp/recordings/
+CONVERSATION_HANDOFF_FOR_CLAUDE.md

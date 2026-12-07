@@ -6,7 +6,7 @@ import trimesh
 import numpy as np
 ROOT=Path(__file__).parent
 for d in ['stl','step','hardware_step','previews']: (ROOT/d).mkdir(exist_ok=True)
-DEFAULT=dict(width=100.,height=66.,back_z=-34.,split_z=-32.,front_base_z=7.,front_top_z=9.,wall=2.,eye_radius=13.,eye_apex=3.,pivot_z=-6.5,mesh_radius=17.95,visor_inner=16.9,visor_outer=17.8,retainer_inner=18.1,retainer_outer=18.8,cap_degrees=65.,cavity_radius=20.,aperture_radius=14.8,open_degrees=180,servo_case=[17.3,8.3,20.],controller=[21.,17.8,15.],battery=[36.,29.,4.75],servo_travel_required=180,shaft_diameter=2.,bearing_hole=2.3)
+DEFAULT=dict(width=100.,height=66.,back_z=-34.,split_z=-32.,front_base_z=7.,front_top_z=9.,wall=2.,eye_radius=13.,eye_apex=3.,pivot_z=-6.5,mesh_radius=17.95,visor_inner=16.9,visor_outer=17.8,retainer_inner=18.1,retainer_outer=19.3,cap_degrees=65.,cavity_radius=20.,aperture_radius=14.8,open_degrees=180,servo_case=[17.3,8.3,20.],controller=[21.,17.8,15.],battery=[36.,29.,4.75],servo_travel_required=180,shaft_diameter=2.,bearing_hole=2.3)
 config=ROOT/'parameters.json'
 if not config.exists():config.write_text(json.dumps(DEFAULT,indent=2))
 P=DEFAULT|json.loads(config.read_text());CZ=P['pivot_z'];A=P['width']/2;B=P['height']/2
@@ -28,10 +28,10 @@ def radial_band(r0,r1,t0,t1):
  ts=np.linspace(math.radians(t0),math.radians(t1),18)
  pts=[(r1*math.sin(t),CZ+r1*math.cos(t)) for t in ts]+[(r0*math.sin(t),CZ+r0*math.cos(t)) for t in ts[::-1]]
  return cq.Workplane('XZ').polyline(pts).close().revolve(360,(0,CZ),(0,CZ+1))
-def rib(r0,r1,phi,tmax=63):
+def rib(r0,r1,phi,tmax=63,half=.5):
  ts=np.linspace(0,math.radians(tmax),26)
  pts=[(r1*math.sin(t),CZ+r1*math.cos(t)) for t in ts]+[(r0*math.sin(t),CZ+r0*math.cos(t)) for t in ts[::-1]]
- return cq.Workplane('XZ').polyline(pts).close().extrude(.5,both=True).rotate((0,0,CZ),(0,0,CZ+1),phi)
+ return cq.Workplane('XZ').polyline(pts).close().extrude(half,both=True).rotate((0,0,CZ),(0,0,CZ+1),phi)
 # Back-loadable shell and removable front; sphere reserve is the full orientation-independent keepout.
 keepout=cq.Workplane().sphere(P['cavity_radius']).translate((0,0,CZ))
 body=lens(P['split_z'],P['front_base_z']-P['split_z']).cut(lens(P['split_z']-.1,P['front_base_z']-P['split_z']-1.8,inset=P['wall']))
@@ -63,9 +63,13 @@ eye=cq.Workplane('XZ').moveTo(0,-1.8).lineTo(P['eye_radius'],-1.8).lineTo(P['eye
 for x in [-7,7]:eye=eye.cut(disk(x,0,-2,1.8,1.8))
 # Cage: real mesh gores lie between rib framework and outer retainer. No solid transparent dome is substituted for mesh.
 visor=radial_band(16.9,17.8,59,67)
-retainer=radial_band(18.1,18.8,59,63)
+# Retainer strengthened after the 0.7 mm original broke in handling: 1.2 mm radial section, wider rim,
+# 1.5 mm ribs and a solid polar boss where the six ribs meet. Costs 0.5 mm of cavity clearance.
+RI,RO=P['retainer_inner'],P['retainer_outer']
+boss=disk(0,0,CZ+RI,2.3,RO-RI-.15)
+retainer=radial_band(RI,RO,58,64).union(boss)
 for phi in range(0,360,60):
- visor=visor.union(rib(16.9,17.8,phi));retainer=retainer.union(rib(18.1,18.8,phi,61))
+ visor=visor.union(rib(16.9,17.8,phi));retainer=retainer.union(rib(RI,RO,phi,61,.75))
 # Meridional side arms. Planar structural strips connect ring to two coaxial hinges.
 edge=17.35*math.sin(math.radians(65));ez=CZ+17.35*math.cos(math.radians(65))
 for sg in [-1,1]:

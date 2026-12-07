@@ -1,0 +1,49 @@
+{
+ "front_vs_back": 0.0,
+ "axle_vs_front": 0.0,
+ "axle_vs_back": 0.0,
+ "axle_vs_dome": 0.0,
+ "path1_front_into_dome_from_behind": 0.0,
+ "path2_axle_pushed_in_from_outside": 0.0,
+ "path3_back_onto_front_from_behind": 0.0,
+ "socket_opening_mm": 5.73,
+ "wires_area_mm2": 8.0,
+ "groove_area_mm2": 14.3,
+ "eye_vs_dome_0": 0.0,
+ "eye_vs_dome_30": 0.0,
+ "eye_vs_dome_60": 0.0,
+ "eye_vs_dome_90": 0.0,
+ "eye_vs_dome_120": 0.0,
+ "eye_vs_dome_150": 0.0,
+ "eye_vs_dome_180": 0.0,
+ "eye_vs_lens": 0.0,
+ "eye_vs_camera": 0.0,
+ "eye_vs_boards": 0.0,
+ "eye_vs_usb": 0.0,
+ "eye_vs_spacers": 0.0,
+ "eye_vs_plugs": 0.0,
+ "solids_axle": 1,
+ "solids_front": 1,
+ "solids_back": 1,
+ "bead_bite_mm": 0.4,
+ "volume_front_cm3": 8.1,
+ "volume_back_cm3": 8.6,
+ "eye_cam_front": {
+  "watertight": true,
+  "size": [
+   47.5,
+   48.0,
+   26.6
+  ],
+  "zmin": -0.0
+ },
+ "eye_cam_axle": {
+  "watertight": true,
+  "size": [
+   36.5,
+   8.0,
+   7.0
+  ],
+  "zmin": -0.0
+ }
+}

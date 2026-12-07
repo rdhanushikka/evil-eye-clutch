@@ -196,23 +196,23 @@
       "valid_solid": true,
       "watertight": true,
       "positive_volume": true,
-      "volume_mm3": 163.35090804447233,
+      "volume_mm3": 426.6034731573479,
       "bodies": 1,
       "extents_mm": [
-        33.3846321105957,
-        33.50184631347656,
-        10.582772135734558
+        34.58027648925781,
+        34.693450927734375,
+        11.365482449531555
       ],
       "bounds_mm": [
         [
-          -16.69231605529785,
-          -16.75092315673828,
-          1.7172280550003052
+          -17.290138244628906,
+          -17.346725463867188,
+          1.434517741203308
         ],
         [
-          16.69231605529785,
-          16.75092315673828,
-          12.300000190734863
+          17.290138244628906,
+          17.346725463867188,
+          12.800000190734863
         ]
       ]
     },
@@ -1419,7 +1419,7 @@
     "nominal_radial_clamp_gap_mm": 0.3000000000000007,
     "ornament_front_overlap_mm3": 0,
     "opaque_backing_covers_aperture": true,
-    "nominal_cavity_radial_gap_mm": 1.1999999999999993,
+    "nominal_cavity_radial_gap_mm": 0.6999999999999993,
     "note": "2deg sampled exact B-rep checks; excludes woven mesh sag, elastic deformation and actual fastener heads."
   },
   "limitations": [
@@ -1438,7 +1438,7 @@
       [
         50.01675470370725,
         33.000000100000015,
-        12.3
+        12.8
       ]
     ],
     "open": [
