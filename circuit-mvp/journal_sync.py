@@ -21,6 +21,19 @@ from pathlib import Path
 BASE = os.environ.get('BROOCH_URL', 'http://192.168.4.1')
 OUT = Path(os.environ.get('JOURNAL_DIR', Path(__file__).resolve().parent.parent / 'journal'))
 os.environ.setdefault('HF_HUB_OFFLINE', '1')        # the laptop has no internet while it is on the brooch's Wi-Fi
+PHOTO_TURN = 180                                    # the camera sits upside down in the eye: turn every new photo by this many degrees (0 = leave as is)
+
+def upright(jpg):
+    """The photo turned by PHOTO_TURN degrees. If that fails for any reason, the photo as it came."""
+    if not PHOTO_TURN: return jpg
+    try:
+        import io
+        from PIL import Image
+        out = io.BytesIO()
+        Image.open(io.BytesIO(jpg)).rotate(PHOTO_TURN, expand=True).save(out, 'JPEG', quality=92)
+        return out.getvalue()
+    except Exception:
+        return jpg
 
 def get(path, timeout=60):
     """Fetch from the brooch. It answers 409 while it is recording: wait for it to finish instead of giving up."""
@@ -100,7 +113,7 @@ def main():
             jpg = get('/jpg?f=' + urllib.parse.quote(jpg_name), 120)
             if jpg[:2] == b'\xff\xd8':
                 photo = f'photos/{stamp}.jpg'
-                (OUT / photo).write_bytes(jpg)
+                (OUT / photo).write_bytes(upright(jpg))
         except (urllib.error.URLError, OSError):
             pass                                             # an entry without a photo is fine
         secs = max(0, len(wav) - 44) / 32000
