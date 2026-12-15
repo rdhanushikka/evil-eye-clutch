@@ -102,13 +102,13 @@ Watching people use it was the best part. People really liked it, and a lot of t
 
 #### Dhanu's reflection
 
-`TO ADD, in Dhanu's own words. Facts from the build that may be worth reflecting on:`
+The biggest lesson for me was about size. I wanted a small brooch you could pin on. A motor, a board and a battery would not fit in one, so the plan changed twice, and the project only worked once it became a clutch. I wish I had put the real parts on the table on day one, before drawing anything.
 
-- The size target changed twice. The brooch could not hold a servo, a board and a battery, and the project only worked once it became a clutch.
-- The shell was designed around a mini breadboard. The breadboard we actually had was bigger, so on the last day every joint was soldered instead, testing the motor after each one.
-- The shell and lid were printed from catalogue dimensions, not from measurements of the real button and power bank.
-- The camera sits upside down in the eye. We only noticed in the journal, and fixed it on the laptop side.
-- The clutch has no clock, so entries carry the time they were synced, not the time they were spoken.
+I also learned to measure the real part and not trust the numbers on a product page. The shell was designed around a small breadboard, and the one we actually had was bigger. On the last day we took the breadboard out and soldered every joint, testing the motor after each one. The shell and lid were printed from catalogue sizes for the button and the power bank too, not from the parts in my hand. When things still did not fit, we had to melt plastic and cut screws to make them fit, which made the build more interesting.
+
+Some problems only show up when you use the thing. The camera sits upside down in the eye, and we only noticed when the photos appeared in the journal. We fixed it on the laptop by turning each photo around. The clutch also has no clock, so every entry carries the time it reached the laptop, not the time it was spoken.
+
+Most of all, this project got me really interested in building more. Now that I have this skill, I see new solutions to everyday problems all around me, and I want to keep making things.
 
 ### 7. Group work distribution questionnaire
 
