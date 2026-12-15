@@ -91,6 +91,7 @@ Everything needed to rebuild it is in this repository.
 | [Open and close](media/1_open_and_close.mp4) (6 s, Dec 6) | The clutch held up at the Makerlab: a press opens the eye, a second press closes it. |
 | [Eye close-up](media/2_eye_close_up.mp4) (6 s) | The dome flipping away from the blue eye and back, in the hand. |
 | [Presentation and journal](media/3_presentation_and_journal.mp4) (16 s, Dec 7) | The table at the final presentation, then the laptop with the journal page filling up with entries and their photos. |
+| [Scrolling the journal](media/4_journal_scroll.mp4) (16 s) | A screen recording of the journal page for December 7: entry after entry made by classmates at the presentation, each with its photo and transcribed words. |
 
 ### 6. Reflections on process
 
