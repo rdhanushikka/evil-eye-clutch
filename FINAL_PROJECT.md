@@ -44,6 +44,10 @@ The core loop closes on the real hardware: button press → dome opens → recor
 |---|---|
 | ![The built clutch with the dome covering the eye](media/clutch_eye_closed.jpg) | ![The built clutch with the blue eye showing and the camera in its pupil](media/clutch_eye_open.jpg) |
 
+What comes out at the other end is a journal entry on the laptop. This one was made by a classmate at the final presentation: the time it synced, how long they spoke, the photo taken through the pupil, and their words as text.
+
+![A journal entry from the final presentation: a photo of a classmate giving two thumbs up, with the transcribed words below it](media/journal_entry.jpg)
+
 ### 3. Documentation of design process
 
 Three prototypes, each kept in the repository with its files and notes:
